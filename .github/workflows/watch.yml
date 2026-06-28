@@ -1,0 +1,20 @@
+name: jetstar-watch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'     # 5分ごとに実行（GitHubの都合で数分遅れることあり）
+  workflow_dispatch:           # 「手動実行」ボタン用（テストに便利）
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python jetstar_watch.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # MAX_PRICE: '650'   # 「この金額(USD)以下のときだけ通知」したいなら頭の # を消す
